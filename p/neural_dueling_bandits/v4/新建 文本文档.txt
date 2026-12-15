@@ -1,0 +1,193 @@
+Aligning large language models (LLMs) with human pref
+
+erences is crucial for their safe, helpful, and effective de
+
+ployment. However, these preferences are inherently multi
+
+faceted, requiring consideration of multiple attributes like
+
+safety, helpfulness, truthfulness, and conciseness, often cap-
+
+*
+
+Equal contribution 1University of Texas at Austin, Austin,
+
+TX, USA 2University of Maryland, College Park, MD, USA
+
+3
+
+University of Central Florida, Orlando, FL, USA. Correspon
+
+dence to: Amrit Singh Bedi <amritbedi@ucf.edu>.
+
+tured by multiple reward models (Bai et al., 2022b; Dai
+
+et al.; Maas et al., 2011). Prior alignment literature (Jang
+
+et al., 2023; Shi et al., 2024) has approached the problem
+
+through the lens of multi-objective optimization, ignoring
+
+the underlying special structure characterizing human deci
+
+sion making or preferences. Additionally, this traditional
+
+formulation faces significant challenges: determining appro
+
+priate weights for different, often conflicting, objectives is
+
+difficult, and more fundamentally, it assumes that all prefer
+
+ence dimensions should be simultaneously maximized.
+
+**Beyond traditional alignment.** Drawing inspiration from
+
+theories of human decision-making, particularly the satisfic
+
+ing principles from bounded rationality (Simon, 1956)—we
+
+propose an alternate perspective for multi-faceted LLM
+
+alignment. Satisficing theory suggests that humans often do
+
+not seek to maximize every objective; instead, they adopt
+
+strategies that prioritize optimizing key goals while ensuring
+
+other important objectives simply meet acceptable thresh
+
+olds. For example, one might prioritize finding a good
+
+enough solution quickly rather than searching exhaustively
+
+for the absolute best. We argue that this principle translates
+
+naturally to LLM alignment: it is often sufficient to maxi
+
+mize a primary objective, such as helpfulness or relevance,
+
+while ensuring other attributes, like harmlessness, bias, or
+
+verbosity, stay within acceptable thresholds (cf. Section
+
+3.1).
+
+**Satisficing Alignment.** 
+
+The ‘satisficing alignment’
+
+paradigm represents a significant departure from traditional
+
+multi-objective maximization approaches. While the latter
+
+aims for optimal trade-offs across all objective dimensions
+
+simultaneously, often via a single scalar objective obtains
+
+by weighted combination (Shi et al., 2024; Son et al., 2025),
+
+a satisficing approach explicitly acknowledges that some ob
+
+jectives behave as constraints to be met rather than targets to
+
+be continuously improved. The existing alignment research
+
+has largely overlooked this satisficing perspective, focus
+
+ing predominantly on methods that combine or maximize
+
+multiple reward signals without explicitly incorporating
+
+threshold-based constraints derived from human decision
+
+making principles. Implementing such a flexible, threshold
+
+based alignment strategy through traditional finetuning is
+
+challenging, especially since acceptable thresholds can vary
+
+widely across users, contexts, and tasks. This necessitates an
+
+1
+
+arXiv:2505.23729v2 [cs.CL] 31 May 2025**Satisficing Inference-Time Alignment of LLMs**
+
+adaptive, fully inference-time approach. To address this, we
+
+introduce SITAlign —a satisficing alignment framework
+
+that maximizes a primary reward while enforcing thresh
+
+olds on secondary objectives at inference time. Our method
+
+avoids costly model finetuning by enabling a fully inference
+
+time approach that offers a dynamic and personalized way
+
+to control LLM outputs in accordance with the satisficing
+
+principle. We summarize our key contributions as follows.
+
+1. **Satisficing alignment.** We introduce the concept of
+
+satisficing alignment as an alternate perspective for han
+
+dling multiple criteria in LLM control, distinct from
+
+traditional multi-objective maximization. We charac
+
+terize the alignment problem of handling multi-faceted
+
+user preferences by drawing connections to bounded
+
+rationality and human satisficing strategies, where in
+
+dividuals maximize key objectives while ensuring that
+
+others meet acceptable thresholds.
+
+2. **We propose** **SITAlign**, an inference-time frame
+
+work that operationalizes the content of satisficing
+
+alignment by allowing maximization of a primary
+
+objective under constraints derived from thresholds
+
+on secondary objectives. Our proposed approach is
+
+based on utilizing ideas from duality theory (Nedic &´
+
+Ozdaglar, 2009).
+
+3. **Theoretical insights of** **SITAlign**. We theoretically
+
+analyze the suboptimality of our proposed method and
+
+derive performance bounds in terms of primal as well
+
+as dual variables.
+
+4. **Experimental Evaluations:** For empirical valida
+
+tion, we compared our approach with various base
+
+line (Khanov et al., 2024) and state-of-the-art multi
+
+objective decoding strategies (Shi et al., 2024) across
+
+three evaluation setups. Our analysis in Section 6
+
+reveals that SITAlign outperforms competing ap
+
+proaches in terms of the GPT-4 win-tie rate across
+
+all setups. For example, when optimizing the pri
+
+mary objective of helpfulness while adhering to the
+
+humor threshold in generated responses, SITAlign
+
+improves the win-tie rate by approximately 10% com
+
+pared to the current state-of-the-art (Shi et al., 2024).
